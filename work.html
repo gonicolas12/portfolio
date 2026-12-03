@@ -998,41 +998,47 @@ timeout:        <span class="tk-num">60</span>      <span class="tk-cm" data-fr=
       </div>
     </div>
     <pre class="code-body"><span class="cm"># my_ai/core/agent_orchestrator.py — extrait simplifié</span>
-<span class="kw">from</span> models.ai_agents <span class="kw">import</span> (
-    CodeAgent, WebAgent, AnalystAgent, CreativeAgent,
-    DebugAgent, PlannerAgent, SecurityAgent,
-    OptimizerAgent, DataScienceAgent,
-)
-<span class="kw">from</span> memory.vector_memory <span class="kw">import</span> VectorMemory
-<span class="kw">from</span> core.mcp_client <span class="kw">import</span> MCPClient
-<span class="kw">from</span> models.local_llm <span class="kw">import</span> LocalLLM
+<span class="kw">from</span> models.ai_agents <span class="kw">import</span> AIAgent, create_agent, AVAILABLE_AGENTS
+<span class="cm"># AVAILABLE_AGENTS : code, web, analyst, creative, debug,</span>
+<span class="cm">#                    planner, security, optimizer, datascience</span>
+
+<span class="cm"># modèle par défaut, lu dans config.yaml → llm.local.default_model</span>
+<span class="kw">try</span>:
+    <span class="kw">from</span> core.config <span class="kw">import</span> get_default_model
+    _DEFAULT_LLM_MODEL = str(<span class="fn">get_default_model</span>())
+<span class="kw">except</span> Exception:
+    _DEFAULT_LLM_MODEL = <span class="str">"qwen3.5:4b"</span>
 
 <span class="kw">class</span> <span class="fn">AgentOrchestrator</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(self, model=<span class="str">"qwen3.5:4b"</span>):
-        self.llm = LocalLLM(model)
-        self.memory = VectorMemory(<span class="str">"memory/vector_store"</span>)
-        self.agents = {
-            <span class="str">"code"</span>:     CodeAgent(self.llm),
-            <span class="str">"web"</span>:      WebAgent(self.llm),
-            <span class="str">"analyst"</span>:  AnalystAgent(self.llm),
-            <span class="str">"creative"</span>: CreativeAgent(self.llm),
-            <span class="str">"debug"</span>:    DebugAgent(self.llm),
-            <span class="str">"planner"</span>:  PlannerAgent(self.llm),
-            <span class="str">"security"</span>: SecurityAgent(self.llm),
-            <span class="str">"optim"</span>:    OptimizerAgent(self.llm),
-            <span class="str">"ds"</span>:       DataScienceAgent(self.llm),
-        }
-        self.mcp = MCPClient.from_config(<span class="str">"config.yaml"</span>)
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, model: str = _DEFAULT_LLM_MODEL):
+        self.model = model
+        self.agents: dict[str, AIAgent] = {}  <span class="cm"># créés au premier usage</span>
+        self.task_history = []
 
-    <span class="kw">def</span> <span class="fn">ask_agent</span>(self, kind: str, query: str) -> str:
-        <span class="cm"># 1. recall — HNSW + cosinus, reranking CrossEncoder (~20 ms)</span>
-        ctx = self.memory.<span class="fn">search</span>(query, k=<span class="str">5</span>)
-        <span class="cm"># 2. delegate — agent ReAct + scratchpad XML</span>
-        agent = self.agents[kind]
-        answer = agent.<span class="fn">run</span>(query, context=ctx, tools=self.mcp.tools)
-        <span class="cm"># 3. persist — chunks 256 tok / overlap 32, jusqu'à 10M tokens</span>
-        self.memory.<span class="fn">store</span>(query, answer)
-        <span class="kw">return</span> answer</pre>
+    <span class="kw">def</span> <span class="fn">get_or_create_agent</span>(self, agent_type: str):
+        <span class="kw">if</span> agent_type <span class="kw">not in</span> self.agents:
+            <span class="cm"># un agent = un prompt système d'expert + son propre LocalLLM (Ollama)</span>
+            self.agents[agent_type] = <span class="fn">create_agent</span>(agent_type, self.model)
+        <span class="kw">return</span> self.agents[agent_type]
+
+    <span class="kw">def</span> <span class="fn">execute_multi_agent_task</span>(self, task_description: str, workflow: list):
+        <span class="cm"># workflow = [{"agent": "planner", "task": "…", "pass_result": True},</span>
+        <span class="cm">#             {"agent": "code",    "task": "…", "pass_result": True}]</span>
+        results, context = [], {<span class="str">"original_task"</span>: task_description}
+        <span class="kw">for</span> step <span class="kw">in</span> workflow:
+            <span class="cm"># 1. relais — le résultat de l'étape précédente passe en contexte</span>
+            <span class="kw">if</span> step.<span class="fn">get</span>(<span class="str">"pass_result"</span>) <span class="kw">and</span> results:
+                previous_result = results[-1]
+                context[<span class="str">"previous_step"</span>] = {
+                    <span class="str">"agent"</span>: previous_result[<span class="str">"agent"</span>],
+                    <span class="str">"result"</span>: previous_result.<span class="fn">get</span>(<span class="str">"result"</span>, <span class="str">""</span>),
+                }
+            <span class="cm"># 2. exécution — une étape en échec n'arrête pas le workflow</span>
+            result = self.<span class="fn">execute_single_task</span>(step[<span class="str">"agent"</span>], step[<span class="str">"task"</span>], context)
+            results.<span class="fn">append</span>(result)
+        <span class="cm"># 3. bilan — étapes réussies / échouées, tâche gardée dans l'historique</span>
+        self.<span class="fn">_record_multi_agent_task</span>(task_description, workflow, results)
+        <span class="kw">return</span> {<span class="str">"results"</span>: results, <span class="str">"summary"</span>: self.<span class="fn">_generate_summary</span>(results)}</pre>
   </div>
 </section>
 
