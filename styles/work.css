@@ -426,6 +426,28 @@
 .mcp-section .specs-grid .spec:nth-last-child(-n+4) { border-bottom: 1px solid var(--ink); }
 .mcp-section .specs-grid .spec:nth-last-child(-n+3) { border-bottom: none; }
 
+.skills-section {
+  padding: 100px 32px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.skills-section h3 {
+  font-family: var(--display);
+  font-size: clamp(40px, 6vw, 72px);
+  letter-spacing: -0.03em;
+  margin: 0 0 40px;
+  font-weight: 900;
+}
+.skills-section h3 em { font-style: italic; color: var(--accent); font-family: 'Space Grotesk'; font-weight: 700; }
+.skills-section .specs-grid {
+  margin-top: 36px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.skills-section .specs-grid .spec:nth-child(4n) { border-right: 1px solid var(--ink); }
+.skills-section .specs-grid .spec:nth-child(3n) { border-right: none; }
+.skills-section .specs-grid .spec:nth-last-child(-n+4) { border-bottom: 1px solid var(--ink); }
+.skills-section .specs-grid .spec:nth-last-child(-n+3) { border-bottom: none; }
+
 .dual {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -708,6 +730,11 @@
   .mcp-section .specs-grid .spec:nth-child(2n) { border-right: none; }
   .mcp-section .specs-grid .spec:nth-last-child(-n+3) { border-bottom: 1px solid var(--ink); }
   .mcp-section .specs-grid .spec:nth-last-child(-n+2) { border-bottom: none; }
+  .skills-section .specs-grid { grid-template-columns: repeat(2, 1fr); }
+  .skills-section .specs-grid .spec:nth-child(3n) { border-right: 1px solid var(--ink); }
+  .skills-section .specs-grid .spec:nth-child(2n) { border-right: none; }
+  .skills-section .specs-grid .spec:nth-last-child(-n+3) { border-bottom: 1px solid var(--ink); }
+  .skills-section .specs-grid .spec:nth-last-child(-n+2) { border-bottom: none; }
   .dual { grid-template-columns: 1fr; }
 }
 
@@ -763,7 +790,8 @@
   .voice-section,
   .docs-section,
   .ui-section,
-  .mcp-section { padding: 60px 16px; }
+  .mcp-section,
+  .skills-section { padding: 60px 16px; }
   .specs-section h3,
   .modules-section h3,
   .mr-section h3,
@@ -771,7 +799,8 @@
   .voice-section h3,
   .docs-section h3,
   .ui-section h3,
-  .mcp-section h3 { font-size: clamp(30px, 9vw, 48px); margin-bottom: 20px; }
+  .mcp-section h3,
+  .skills-section h3 { font-size: clamp(30px, 9vw, 48px); margin-bottom: 20px; }
   .voice-section .specs-grid { grid-template-columns: 1fr; }
   .voice-section .specs-grid .spec,
   .voice-section .specs-grid .spec:nth-child(4n),
@@ -804,6 +833,14 @@
   .mcp-section .specs-grid .spec:nth-last-child(-n+4),
   .mcp-section .specs-grid .spec:nth-last-child(-n+3) { border-bottom: 1px solid var(--ink); }
   .mcp-section .specs-grid .spec:last-child { border-bottom: none; }
+  .skills-section .specs-grid { grid-template-columns: 1fr; }
+  .skills-section .specs-grid .spec,
+  .skills-section .specs-grid .spec:nth-child(4n),
+  .skills-section .specs-grid .spec:nth-child(3n) { border-right: none; }
+  .skills-section .specs-grid .spec,
+  .skills-section .specs-grid .spec:nth-last-child(-n+4),
+  .skills-section .specs-grid .spec:nth-last-child(-n+3) { border-bottom: 1px solid var(--ink); }
+  .skills-section .specs-grid .spec:last-child { border-bottom: none; }
   .specs-grid { grid-template-columns: 1fr; }
   .specs-grid .spec,
   .specs-grid .spec:nth-child(4n),
