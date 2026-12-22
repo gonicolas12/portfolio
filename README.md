@@ -1,6 +1,6 @@
 # Portfolio — Nicolas Gouy
 
-Portfolio personnel · Data / AI · 2026.
+Portfolio personnel · Data / AI · 2027.
 
 **Live :** [gonicolas12.github.io/portfolio](https://gonicolas12.github.io/portfolio)
 

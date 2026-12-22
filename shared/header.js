@@ -15,7 +15,7 @@ window.mountHeader = function(currentPage) {
         <span class="mark">◼</span>
         <span>N.GOUY</span>
         <span class="sep">/</span>
-        <span data-fr="PORTFOLIO · 2026" data-en="PORTFOLIO · 2026">PORTFOLIO · 2026</span>
+        <span data-fr="PORTFOLIO · 2027" data-en="PORTFOLIO · 2027">PORTFOLIO · 2027</span>
         <span class="sep">/</span>
         <span id="clock"></span>
       </div>
