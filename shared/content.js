@@ -70,7 +70,16 @@ window.PORTFOLIO = {
   ],
 
   education: [
-    { school: "TOULOUSE YNOV CAMPUS", degree: { fr: "Bachelor puis Mastère Data & IA", en: "Bachelor's then Master's in Data & AI" }, period: "2023 — 2028" },
+    {
+      school: "TOULOUSE YNOV CAMPUS",
+      degree: { fr: "Bachelor puis Mastère Data & IA", en: "Bachelor's then Master's in Data & AI" },
+      period: "2023 — 2028",
+      certification: {
+        fr: "Bachelor obtenu : Concepteur développeur d'applications numériques (RNCP36463, niveau 6), 4 blocs de compétences validés",
+        en: "Bachelor's completed: Concepteur développeur d'applications numériques, digital application designer and developer (RNCP36463, level 6), all 4 skill blocks validated",
+        url: "https://www.francecompetences.fr/recherche/rncp/36463/"
+      }
+    },
     { school: "EPITECH TOULOUSE", degree: { fr: "Pré-MSc Informatique", en: "Pre-MSc Computer Science" }, period: "2022 — 2023" },
     { school: "LYCÉE PIERRE-PAUL RIQUET", degree: { fr: "Baccalauréat STI2D — SIN", en: "STI2D Baccalaureate — SIN" }, period: "2022" }
   ],
